@@ -60,11 +60,11 @@ public enum PatchType
 	}
 
 	/**
-	 * Whether compost can be used on this patch. Anima patches and bird houses can't take it.
+	 * Whether compost can be used on this patch. Anima, Hespori and bird houses can't take it.
 	 */
 	public boolean takesCompost()
 	{
-		return this != ANIMA && this != BIRDHOUSE;
+		return this != ANIMA && this != HESPORI && this != BIRDHOUSE;
 	}
 
 	public boolean isCustomEnabled(FarmRunHelperConfig c)

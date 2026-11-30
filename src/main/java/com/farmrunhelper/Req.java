@@ -16,6 +16,8 @@ public enum Req
 	POH_PRIFDDINAS("house in Prifddinas"),
 	POH_GLORY("a mounted glory"),
 	POH_JEWELLERY_BOX("a jewellery box in your house"),
+	POH_JEWELLERY_BOX_FANCY("a fancy or ornate jewellery box in your house"),
+	POH_JEWELLERY_BOX_ORNATE("an ornate jewellery box in your house"),
 	POH_DIGSITE("a mounted digsite pendant"),
 	POH_XERIC("a mounted Xeric's talisman"),
 	POH_PORTAL_VARROCK("Varrock in your house (portal or nexus)"),
@@ -25,6 +27,14 @@ public enum Req
 	POH_PORTAL_ARDOUGNE("Ardougne in your house (portal or nexus)"),
 	POH_PORTAL_KHARYRLL("Kharyrll in your house (portal or nexus)"),
 	POH_PORTAL_TROLL_STRONGHOLD("Troll Stronghold in your house (portal or nexus)"),
+	POH_PORTAL_WEISS("Weiss in your house (portal or nexus)"),
+	POH_PORTAL_CATHERBY("Catherby in your house (portal or nexus)"),
+	POH_PORTAL_FISHING_GUILD("the Fishing Guild in your house (portal or nexus)"),
+	POH_PORTAL_PORT_KHAZARD("Port Khazard in your house (portal or nexus)"),
+	POH_PORTAL_DRAYNOR_MANOR("Draynor Manor in your house (portal or nexus)"),
+	POH_PORTAL_SALVE_GRAVEYARD("Salve Graveyard in your house (portal or nexus)"),
+	POH_PORTAL_FENKENSTRAIN("Fenkenstrain's Castle in your house (portal or nexus)"),
+	POH_PORTAL_HARMONY("Harmony Island in your house (portal or nexus)"),
 	Q_CHILDREN_OF_THE_SUN("Children of the Sun"),
 	Q_RIBBITING_TALE("The Ribbiting Tale of a Lily Pad Labour Dispute"),
 	Q_TROUBLED_TORTUGANS("Troubled Tortugans"),
@@ -84,6 +94,10 @@ public enum Req
 				return c.mountedGlory();
 			case POH_JEWELLERY_BOX:
 				return c.jewelleryBox() != JewelleryBox.NONE;
+			case POH_JEWELLERY_BOX_FANCY:
+				return c.jewelleryBox().ordinal() >= JewelleryBox.FANCY.ordinal();
+			case POH_JEWELLERY_BOX_ORNATE:
+				return c.jewelleryBox() == JewelleryBox.ORNATE;
 			case POH_DIGSITE:
 				return c.mountedDigsite();
 			case POH_XERIC:
@@ -102,6 +116,22 @@ public enum Req
 				return c.housePortalKharyrll() != HousePortal.NONE;
 			case POH_PORTAL_TROLL_STRONGHOLD:
 				return c.housePortalTrollStronghold() != HousePortal.NONE;
+			case POH_PORTAL_WEISS:
+				return c.housePortalWeiss() != HousePortal.NONE;
+			case POH_PORTAL_CATHERBY:
+				return c.housePortalCatherby() != HousePortal.NONE;
+			case POH_PORTAL_FISHING_GUILD:
+				return c.housePortalFishingGuild() != HousePortal.NONE;
+			case POH_PORTAL_PORT_KHAZARD:
+				return c.housePortalPortKhazard() != HousePortal.NONE;
+			case POH_PORTAL_DRAYNOR_MANOR:
+				return c.housePortalDraynorManor() != HousePortal.NONE;
+			case POH_PORTAL_SALVE_GRAVEYARD:
+				return c.housePortalSalveGraveyard() != HousePortal.NONE;
+			case POH_PORTAL_FENKENSTRAIN:
+				return c.housePortalFenkenstrain() != HousePortal.NONE;
+			case POH_PORTAL_HARMONY:
+				return c.housePortalHarmony() != HousePortal.NONE;
 			case Q_CHILDREN_OF_THE_SUN:
 				return c.questChildrenOfTheSun() == Completion.DONE;
 			case Q_RIBBITING_TALE:

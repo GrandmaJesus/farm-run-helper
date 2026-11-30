@@ -1,11 +1,11 @@
 package com.farmrunhelper;
 
-import net.runelite.api.coords.WorldPoint;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -160,6 +160,35 @@ class RoutePlanner
 			}
 		}
 
+		// Hespori is a boss fight: it gets a trip of its own, at the start or end of the run as set
+		PlannedStop hespori = null;
+		for (Iterator<PlannedStop> it = stops.iterator(); it.hasNext(); )
+		{
+			PlannedStop stop = it.next();
+			Integer count = stop.todo.get(PatchType.HESPORI);
+			if (count != null)
+			{
+				Map<PatchType, Integer> fight = new EnumMap<>(PatchType.class);
+				fight.put(PatchType.HESPORI, count);
+				hespori = new PlannedStop(stop.location, fight, stop.teleport);
+				stop.todo.remove(PatchType.HESPORI);
+				if (stop.todo.isEmpty())
+				{
+					it.remove();
+				}
+				break;
+			}
+		}
+		if (hespori != null && config.hesporiPlacement() == HesporiPlacement.START)
+		{
+			buildHesporiTrip(steps, trip, hespori, seeds);
+			if (!stops.isEmpty())
+			{
+				finishTrip(trip);
+				trip = startTrip(trips, steps, false);
+			}
+		}
+
 		// Two or more of the Fossil Island stops (hardwood, bird houses, seaweed) get a trip of their own,
 		// banking before and after, so everything there is done in one go without leaving the island
 		int fossilStops = 0;
@@ -184,6 +213,18 @@ class RoutePlanner
 
 			int teleportItem = pickTeleportItem(teleport);
 			freeTravel = alreadyThere(steps, trip, location, teleport);
+			// Straight after the Hespori trip you're still in the Farming Guild, which has a bank
+			boolean afterHespori = i == 0 && hespori != null && config.hesporiPlacement() == HesporiPlacement.START
+				&& location == hespori.location;
+			freeTravel |= afterHespori;
+			// Walk on from the stop before instead of teleporting when you're already there (the same teleport
+			// lands at both, like the Brimhaven spirit tree for the fruit tree and the calquat), or when the
+			// teleport would save no more than WALK_ON_SAVING tiles of walking (Champions' Guild to Varrock)
+			boolean afterStop = !freeTravel && i > 0 && !steps.isEmpty() && steps.get(steps.size() - 1).getKind() == RouteStep.Kind.LOCATION;
+			FarmLocation previous = i > 0 ? stops.get(i - 1).location : null;
+			boolean sharedLanding = afterStop && sameLanding(stops.get(i - 1).teleport, teleport) && landsAt(teleport, previous);
+			boolean walkOn = afterStop && (sharedLanding || walkIsShort(previous, location, teleport));
+			freeTravel |= walkOn;
 			int cost = slotCost(trip, todo, seeds, teleport, teleportItem);
 			// The second part of a split stop stays in the same trip as the first, so it needs no teleport
 			boolean followsOn = (freeTravel && i > 0 && StopParts.sameStop(stops.get(i - 1).location, location)) || (fossil && afterFossil);
@@ -192,12 +233,31 @@ class RoutePlanner
 				finishTrip(trip);
 				trip = startTrip(trips, steps, false);
 				freeTravel = false;
+				walkOn = false;
 				cost = slotCost(trip, todo, seeds, teleport, teleportItem);
 			}
 			trip.addSlots(cost);
-			steps.add(buildLocationStep(trip, location, todo, seeds, teleport, teleportItem));
+			RouteStep built = buildLocationStep(trip, location, todo, seeds, teleport, teleportItem);
+			if (walkOn)
+			{
+				built.setWalkOn(previous.getDisplayName(), sharedLanding ? walkOnDirections(teleport) : walkBetween(previous, location));
+			}
+			if (afterHespori)
+			{
+				built.addLine("You're already here after the Hespori fight: use the guild's bank, then skip the teleport.");
+			}
+			steps.add(built);
 		}
 
+		if (hespori != null && config.hesporiPlacement() == HesporiPlacement.END)
+		{
+			if (trip.getSlotsUsed() > 0)
+			{
+				finishTrip(trip);
+				trip = startTrip(trips, steps, false);
+			}
+			buildHesporiTrip(steps, trip, hespori, seeds);
+		}
 		finishTrip(trip);
 		if (leftOutGrowing > 0)
 		{
@@ -214,6 +274,148 @@ class RoutePlanner
 			warnings.add("No patches match this run. Check the run contents, your unlocks and your seeds.");
 		}
 		return new Route(runType, steps, trips, warnings);
+	}
+
+	/**
+	 * The Hespori fight's own trip: its bank step requires only the seed, a spade and a seed dibber, and
+	 * suggests gear and an antipoison from what you own.
+	 */
+	private void buildHesporiTrip(List<RouteStep> steps, Trip trip, PlannedStop stop, Map<PatchType, SeedOption> seeds)
+	{
+		trip.setHespori();
+		RouteStep bank = trip.getBankStep();
+		bank.setTitle(bank.getTitle().replace("items", "items (Hespori fight)"));
+		bank.addLine("Hespori fight: only the Hespori seed, a spade and a seed dibber are required. Everything below is a suggestion.");
+		bank.addLine("Teleport: " + travelText(stop.teleport) + ".");
+		if (ownedItems.isEmpty())
+		{
+			bank.addLine("Open your bank to get gear suggestions from what you own.");
+		}
+		else
+		{
+			StringBuilder gear = new StringBuilder();
+			for (int slot = 0; slot < HesporiGear.SLOTS.length; slot++)
+			{
+				String best = bestOwned(HesporiGear.NAMES[slot], HesporiGear.IDS[slot]);
+				if (best != null)
+				{
+					gear.append(gear.length() == 0 ? "" : "; ").append(HesporiGear.SLOTS[slot]).append(": ").append(best);
+				}
+			}
+			bank.addLine(gear.length() == 0
+				? "Suggested gear: none of the usual melee gear was found in your bank, so bring your best melee setup."
+				: "Suggested gear from your bank: " + gear + ".");
+			String antipoison = bestOwned(HesporiGear.POISON_NAMES, HesporiGear.POISON_IDS);
+			bank.addLine(antipoison != null
+				? "Suggested: " + antipoison + " (Hespori is poisonous)."
+				: "Suggested: an antipoison or antivenom (Hespori is poisonous). You don't have one in your bank.");
+		}
+		int teleportItem = pickTeleportItem(stop.teleport);
+		freeTravel = false;
+		trip.addSlots(3);
+		RouteStep step = buildLocationStep(trip, stop.location, stop.todo, seeds, stop.teleport, teleportItem);
+		step.setTitle(stop.location.getDisplayName() + ": Hespori");
+		step.addLine("If it's grown: go to the cave in the guild's west wing and dig it with a spade to wake it.");
+		step.addLine("Fight: pray Protect from Magic (it also uses ranged). It's weak to slash and to fire spells.");
+		step.addLine("Kill the flower buds when they open (at the start, 66% and 33%): one hit each. It can't be hurt while they're up.");
+		step.addLine("If roots entangle you, click to break free quickly or take 40+ damage. Drink an antipoison before waking it.");
+		step.addLine("Then plant a new Hespori seed. It doesn't take compost.");
+		steps.add(step);
+	}
+
+	/**
+	 * The first of these items you own, or the first one if you own none of them.
+	 */
+	private int pickOwned(int[] ids)
+	{
+		for (int id : ids)
+		{
+			if (ownedItems.contains(id))
+			{
+				return id;
+			}
+		}
+		return ids[0];
+	}
+
+	// A teleport to the next stop has to save more than this many tiles of walking from the stop before
+	static final int WALK_ON_SAVING = 20;
+
+	/**
+	 * Whether walking from one stop to the next is no more than WALK_ON_SAVING tiles longer than the walk
+	 * from where the next stop's teleport lands, so the teleport isn't worth it.
+	 */
+	private static boolean walkIsShort(FarmLocation from, FarmLocation to, TeleportOption teleport)
+	{
+		if (from == null || teleport == null)
+		{
+			return false;
+		}
+		int walk = Walks.between(from, to);
+		if (walk < 0)
+		{
+			return false;
+		}
+		int landing = Walks.fromLanding(to, teleport);
+		return landing >= 0 ? walk <= landing + WALK_ON_SAVING : walk <= WALK_ON_SAVING;
+	}
+
+	private static String walkBetween(FarmLocation from, FarmLocation to)
+	{
+		String direction = Walks.direction(from, to);
+		int walk = Walks.between(from, to);
+		return (direction != null ? "head " + direction + ", " : "") + "about " + walk + " tiles; follow the path";
+	}
+
+	/**
+	 * Whether two routes start with the same teleport, so the second stop is a walk from the first.
+	 */
+	private static boolean sameLanding(TeleportOption a, TeleportOption b)
+	{
+		return a != null && b != null && firstPart(a).equalsIgnoreCase(firstPart(b));
+	}
+
+	/**
+	 * Whether a route's teleport is named for a stop ("Spirit tree -> Brimhaven" lands at Brimhaven).
+	 */
+	private static boolean landsAt(TeleportOption option, FarmLocation location)
+	{
+		String first = firstPart(option);
+		int arrow = first.lastIndexOf("->");
+		return arrow >= 0 && first.substring(arrow + 2).trim().equalsIgnoreCase(location.getDisplayName());
+	}
+
+	private static String firstPart(TeleportOption option)
+	{
+		String instruction = option.getInstruction();
+		int comma = instruction.indexOf(',');
+		String first = comma >= 0 ? instruction.substring(0, comma) : instruction;
+		return first.replaceAll("\\(.*?\\)", "").trim();
+	}
+
+	/**
+	 * The walking part of a route, after its teleport ("run south-east to the calquat patch"), or null.
+	 */
+	private static String walkOnDirections(TeleportOption option)
+	{
+		String instruction = option.getInstruction();
+		int comma = instruction.indexOf(',');
+		return comma >= 0 ? instruction.substring(comma + 1).trim() : null;
+	}
+
+	private String bestOwned(String[] names, int[][] ids)
+	{
+		for (int i = 0; i < names.length; i++)
+		{
+			for (int id : ids[i])
+			{
+				if (ownedItems.contains(id))
+				{
+					return names[i];
+				}
+			}
+		}
+		return null;
 	}
 
 	private Trip startTrip(List<Trip> trips, List<RouteStep> steps, boolean first)
@@ -234,6 +436,13 @@ class RoutePlanner
 
 	private void finishTrip(Trip trip)
 	{
+		if (trip.isHespori())
+		{
+			// Only what's needed to fight and replant: no outfit, rake or compost
+			trip.add(ItemID.SPADE, 1, false);
+			trip.add(ItemID.DIBBER, 1, false);
+			return;
+		}
 		// The farmer's outfit only helps with patches: bird houses give Hunter experience
 		Map<Integer, Integer> outfit = FarmerOutfit.owned(ownedItems);
 		if (trip.farmsPatches() && !outfit.isEmpty())
@@ -356,6 +565,15 @@ class RoutePlanner
 			step.addLine("If you aren't near one, teleport to your house and use its "
 				+ (config.houseSpiritTree() && TravelKind.usesSpiritTree(teleport) ? "spirit tree." : "fairy ring."));
 		}
+		FairyRingStart ringStart = config.fairyRingStart();
+		if (!freeTravel && TravelKind.usesFairyRing(teleport) && ringStart.getItemIds() != null)
+		{
+			step.addLine("If you aren't near a fairy ring: " + ringStart.getInstruction() + ".");
+		}
+		else if (!freeTravel && TravelKind.usesFairyRing(teleport) && ringStart == FairyRingStart.AUTO)
+		{
+			step.addLine("If you aren't near a fairy ring, the path leads to the nearest one.");
+		}
 
 		boolean onlyBirdHouses = todo.size() == 1 && todo.containsKey(PatchType.BIRDHOUSE);
 		boolean single = todo.size() == 1;
@@ -396,14 +614,22 @@ class RoutePlanner
 		if (config.compost() != CompostChoice.NONE && todo.keySet().stream().anyMatch(PatchType::takesCompost))
 		{
 			step.addLine("After planting each patch, use your " + config.compost().toString().toLowerCase() + " on it."
-				+ (todo.containsKey(PatchType.ANIMA) ? " Not the anima plant: it can't take compost." : ""));
+				+ (todo.containsKey(PatchType.ANIMA) ? " Not the anima plant: it can't take compost." : "")
+				+ (todo.containsKey(PatchType.HESPORI) ? " Not Hespori: it can't take compost." : ""));
+		}
+		if (todo.containsKey(PatchType.BUSH) || todo.containsKey(PatchType.CACTUS) || todo.containsKey(PatchType.FRUIT_TREE))
+		{
+			step.addLine("A grown bush, cactus or fruit tree stays until it's cleared: pick it, then dig it up (or pay the gardener to clear it) before replanting.");
 		}
 		if (!location.getExtraNote().isEmpty())
 		{
 			step.addLine(location.getExtraNote());
 		}
 
-		addTravelItems(trip, teleport, teleportItem);
+		if (!trip.isHespori())
+		{
+			addTravelItems(trip, teleport, teleportItem);
+		}
 		return step;
 	}
 
@@ -428,6 +654,23 @@ class RoutePlanner
 		if (requires(teleport, Req.FAIRY_RING))
 		{
 			trip.setUsesFairyRing();
+			int[] ringItems = config.fairyRingStart().getItemIds();
+			if (ringItems != null && !freeTravel && !tripHasAny(trip, ringItems))
+			{
+				// The teleport that gets you to a fairy ring: runes for a spell (its tablet works too), else the item
+				int[] ringRunes = SpellRunes.forInstruction(config.fairyRingStart().getInstruction());
+				if (ringRunes == null)
+				{
+					trip.add(pickOwned(ringItems), 1, false);
+				}
+				else
+				{
+					for (int i = 0; i < ringRunes.length; i += 2)
+					{
+						trip.add(ringRunes[i], ringRunes[i + 1], true);
+					}
+				}
+			}
 		}
 	}
 
@@ -533,6 +776,22 @@ class RoutePlanner
 		{
 			slots++;
 		}
+		int[] ringItems = config.fairyRingStart().getItemIds();
+		if (ringItems != null && !freeTravel && TravelKind.usesFairyRing(teleport))
+		{
+			int[] ringRunes = SpellRunes.forInstruction(config.fairyRingStart().getInstruction());
+			if (ringRunes == null)
+			{
+				slots += tripHasAny(trip, ringItems) ? 0 : 1;
+			}
+			else
+			{
+				for (int i = 0; i < ringRunes.length; i += 2)
+				{
+					slots += trip.contains(ringRunes[i]) ? 0 : 1;
+				}
+			}
+		}
 		int[] runes = freeTravel ? null : SpellRunes.forInstruction(teleport.getInstruction());
 		if (runes != null)
 		{
@@ -586,6 +845,15 @@ class RoutePlanner
 			{
 				continue;
 			}
+			if (Walks.isExtra(location, option))
+			{
+				// The extra landings nearby are only picked for you when you have what they need
+				if (!ownedItems.isEmpty() && (option.getItemIds().length > 0 ? ownsAny(option.getItemIds()) : ownsRunes(option)))
+				{
+					return option;
+				}
+				continue;
+			}
 			if (option.getItemIds().length == 0 || ownedItems.isEmpty() || ownsAny(option.getItemIds()))
 			{
 				return option;
@@ -626,6 +894,23 @@ class RoutePlanner
 			}
 		}
 		return ids[0];
+	}
+
+	private boolean ownsRunes(TeleportOption option)
+	{
+		int[] runes = SpellRunes.forInstruction(option.getInstruction());
+		if (runes == null)
+		{
+			return false;
+		}
+		for (int i = 0; i < runes.length; i += 2)
+		{
+			if (!ownedItems.contains(runes[i]))
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private boolean ownsAny(int[] ids)

@@ -16,6 +16,8 @@ public class Trip
 	private final Set<Integer> stackable = new HashSet<>();
 	private final Map<Integer, Integer> worn = new LinkedHashMap<>();
 	private boolean farmsPatches;
+	// The Hespori fight's own trip: only the seed, a spade and a seed dibber are required
+	private boolean hespori;
 	private RouteStep bankStep;
 	private int slotsUsed;
 	private int houseTeleports;
@@ -45,6 +47,16 @@ public class Trip
 	RouteStep getBankStep()
 	{
 		return bankStep;
+	}
+
+	void setHespori()
+	{
+		hespori = true;
+	}
+
+	boolean isHespori()
+	{
+		return hespori;
 	}
 
 	void setFarmsPatches()

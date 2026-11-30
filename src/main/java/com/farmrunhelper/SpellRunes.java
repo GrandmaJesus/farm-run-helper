@@ -26,6 +26,11 @@ final class SpellRunes
 		RUNES.put("Battlefront Teleport", new int[]{ItemID.EARTHRUNE, 1, ItemID.FIRERUNE, 1, ItemID.LAWRUNE, 1});
 		RUNES.put("Draynor Manor Teleport", new int[]{ItemID.EARTHRUNE, 1, ItemID.WATERRUNE, 1, ItemID.LAWRUNE, 1});
 		RUNES.put("Harmony Island Teleport", new int[]{ItemID.LAWRUNE, 1, ItemID.NATURERUNE, 1, ItemID.SOULRUNE, 1});
+		RUNES.put("Fishing Guild Teleport", new int[]{ItemID.WATERRUNE, 10, ItemID.ASTRALRUNE, 3, ItemID.LAWRUNE, 3});
+		RUNES.put("Khazard Teleport", new int[]{ItemID.WATERRUNE, 4, ItemID.ASTRALRUNE, 2, ItemID.LAWRUNE, 2});
+		RUNES.put("Salve Graveyard Teleport", new int[]{ItemID.LAWRUNE, 1, ItemID.SOULRUNE, 2});
+		RUNES.put("Fenkenstrain's Castle Teleport", new int[]{ItemID.EARTHRUNE, 1, ItemID.LAWRUNE, 1, ItemID.SOULRUNE, 1});
+		RUNES.put("Arceuus Library Teleport", new int[]{ItemID.EARTHRUNE, 2, ItemID.LAWRUNE, 1});
 	}
 
 	private SpellRunes()
@@ -38,6 +43,13 @@ final class SpellRunes
 	static int[] forInstruction(String instruction)
 	{
 		for (Map.Entry<String, int[]> entry : RUNES.entrySet())
+		{
+			if (instruction.startsWith(entry.getKey()))
+			{
+				return entry.getValue();
+			}
+		}
+		for (Map.Entry<String, int[]> entry : ExtraRunes.RUNES.entrySet())
 		{
 			if (instruction.startsWith(entry.getKey()))
 			{

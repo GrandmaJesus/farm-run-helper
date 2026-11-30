@@ -57,6 +57,6 @@ final class TravelKind
 	{
 		return usesHouseObject(option)
 			|| (config.houseSpiritTree() && usesSpiritTree(option))
-			|| (config.houseFairyRing() && usesFairyRing(option));
+			|| (config.fairyRingStart() == FairyRingStart.HOUSE && usesFairyRing(option));
 	}
 }

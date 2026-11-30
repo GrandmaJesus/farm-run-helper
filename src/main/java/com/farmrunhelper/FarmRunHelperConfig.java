@@ -360,10 +360,10 @@ public interface FarmRunHelperConfig extends Config
 		return false;
 	}
 
-	@ConfigItem(keyName = "houseFairyRing", name = "House fairy ring", description = "Your house has a fairy ring (or a spiritual fairy tree). Fairy ring routes then start with a house teleport", position = 56, section = travelSection)
-	default boolean houseFairyRing()
+	@ConfigItem(keyName = "fairyRingStart", name = "Fairy ring start", description = "How you get to a fairy ring when you aren't near one: the nearest ring, your house's ring, or a teleport that lands next to one (its item is added to the trip)", position = 56, section = travelSection)
+	default FairyRingStart fairyRingStart()
 	{
-		return false;
+		return FairyRingStart.AUTO;
 	}
 
 	@ConfigItem(keyName = "jewelleryBox", name = "Jewellery box", description = "The jewellery box in your house (basic has the ring of dueling)", position = 57, section = travelSection)
@@ -414,296 +414,350 @@ public interface FarmRunHelperConfig extends Config
 		return HousePortal.NONE;
 	}
 
-	@ConfigItem(keyName = "teleportFarmingGuild", name = "Farming Guild", description = "How you get to Farming Guild", position = 65, hidden = true)
+	@ConfigItem(keyName = "housePortalWeiss", name = "Weiss (house)", description = "How your house teleports to Weiss: a portal space in your portal chamber, or your nexus", position = 65, section = travelSection)
+	default HousePortal housePortalWeiss()
+	{
+		return HousePortal.NONE;
+	}
+
+	@ConfigItem(keyName = "housePortalCatherby", name = "Catherby (house)", description = "How your house teleports to Catherby: a portal space in your portal chamber, or your nexus", position = 66, section = travelSection)
+	default HousePortal housePortalCatherby()
+	{
+		return HousePortal.NONE;
+	}
+
+	@ConfigItem(keyName = "housePortalFishingGuild", name = "Fishing Guild (house)", description = "How your house teleports to the Fishing Guild: a portal space in your portal chamber, or your nexus", position = 67, section = travelSection)
+	default HousePortal housePortalFishingGuild()
+	{
+		return HousePortal.NONE;
+	}
+
+	@ConfigItem(keyName = "housePortalPortKhazard", name = "Khazard (house)", description = "How your house teleports to Port Khazard: a portal space in your portal chamber, or your nexus", position = 68, section = travelSection)
+	default HousePortal housePortalPortKhazard()
+	{
+		return HousePortal.NONE;
+	}
+
+	@ConfigItem(keyName = "housePortalDraynorManor", name = "Draynor Manor (house)", description = "How your house teleports to Draynor Manor: a portal space in your portal chamber, or your nexus", position = 69, section = travelSection)
+	default HousePortal housePortalDraynorManor()
+	{
+		return HousePortal.NONE;
+	}
+
+	@ConfigItem(keyName = "housePortalSalveGraveyard", name = "Salve (house)", description = "How your house teleports to Salve Graveyard: a portal space in your portal chamber, or your nexus", position = 70, section = travelSection)
+	default HousePortal housePortalSalveGraveyard()
+	{
+		return HousePortal.NONE;
+	}
+
+	@ConfigItem(keyName = "housePortalFenkenstrain", name = "Fenkenstrain (house)", description = "How your house teleports to Fenkenstrain's Castle: a portal space in your portal chamber, or your nexus", position = 71, section = travelSection)
+	default HousePortal housePortalFenkenstrain()
+	{
+		return HousePortal.NONE;
+	}
+
+	@ConfigItem(keyName = "housePortalHarmony", name = "Harmony (house)", description = "How your house teleports to Harmony Island: a portal space in your portal chamber, or your nexus", position = 72, section = travelSection)
+	default HousePortal housePortalHarmony()
+	{
+		return HousePortal.NONE;
+	}
+
+	@ConfigItem(keyName = "teleportFarmingGuild", name = "Farming Guild", description = "How you get to Farming Guild", position = 73, hidden = true)
 	default Teleports.FarmingGuild teleportFarmingGuild()
 	{
 		return Teleports.FarmingGuild.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportOrtusFarm", name = "Ortus Farm", description = "How you get to Ortus Farm", position = 66, hidden = true)
+	@ConfigItem(keyName = "teleportOrtusFarm", name = "Ortus Farm", description = "How you get to Ortus Farm", position = 74, hidden = true)
 	default Teleports.OrtusFarm teleportOrtusFarm()
 	{
 		return Teleports.OrtusFarm.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportAuburnvale", name = "Auburnvale", description = "How you get to Auburnvale", position = 67, hidden = true)
+	@ConfigItem(keyName = "teleportAuburnvale", name = "Auburnvale", description = "How you get to Auburnvale", position = 75, hidden = true)
 	default Teleports.Auburnvale teleportAuburnvale()
 	{
 		return Teleports.Auburnvale.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportAuburnvaleBelladonna", name = "Auburnvale belladonna", description = "How you get to Auburnvale belladonna", position = 68, hidden = true)
+	@ConfigItem(keyName = "teleportAuburnvaleBelladonna", name = "Auburnvale belladonna", description = "How you get to Auburnvale belladonna", position = 76, hidden = true)
 	default Teleports.AuburnvaleBelladonna teleportAuburnvaleBelladonna()
 	{
 		return Teleports.AuburnvaleBelladonna.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportKastori", name = "Kastori", description = "How you get to Kastori", position = 69, hidden = true)
+	@ConfigItem(keyName = "teleportKastori", name = "Kastori", description = "How you get to Kastori", position = 77, hidden = true)
 	default Teleports.Kastori teleportKastori()
 	{
 		return Teleports.Kastori.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportLocusOasis", name = "Locus Oasis", description = "How you get to Locus Oasis", position = 70, hidden = true)
+	@ConfigItem(keyName = "teleportLocusOasis", name = "Locus Oasis", description = "How you get to Locus Oasis", position = 78, hidden = true)
 	default Teleports.LocusOasis teleportLocusOasis()
 	{
 		return Teleports.LocusOasis.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportHosidius", name = "Hosidius", description = "How you get to Hosidius", position = 71, hidden = true)
+	@ConfigItem(keyName = "teleportHosidius", name = "Hosidius", description = "How you get to Hosidius", position = 79, hidden = true)
 	default Teleports.Hosidius teleportHosidius()
 	{
 		return Teleports.Hosidius.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportGreatConch", name = "Great Conch", description = "How you get to Great Conch", position = 72, hidden = true)
+	@ConfigItem(keyName = "teleportGreatConch", name = "Great Conch", description = "How you get to Great Conch", position = 80, hidden = true)
 	default Teleports.GreatConch teleportGreatConch()
 	{
 		return Teleports.GreatConch.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportTaverley", name = "Taverley", description = "How you get to Taverley", position = 73, hidden = true)
+	@ConfigItem(keyName = "teleportTaverley", name = "Taverley", description = "How you get to Taverley", position = 81, hidden = true)
 	default Teleports.Taverley teleportTaverley()
 	{
 		return Teleports.Taverley.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportGnomeStronghold", name = "Gnome Stronghold", description = "How you get to Gnome Stronghold", position = 74, hidden = true)
+	@ConfigItem(keyName = "teleportGnomeStronghold", name = "Gnome Stronghold", description = "How you get to Gnome Stronghold", position = 82, hidden = true)
 	default Teleports.GnomeStronghold teleportGnomeStronghold()
 	{
 		return Teleports.GnomeStronghold.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportGnomeStrongholdTree", name = "Gnome Stronghold tree", description = "How you get to Gnome Stronghold tree", position = 75, hidden = true)
+	@ConfigItem(keyName = "teleportGnomeStrongholdTree", name = "Gnome Stronghold tree", description = "How you get to Gnome Stronghold tree", position = 83, hidden = true)
 	default Teleports.GnomeStrongholdTree teleportGnomeStrongholdTree()
 	{
 		return Teleports.GnomeStrongholdTree.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportTreeGnomeVillage", name = "Gnome Village", description = "How you get to Gnome Village", position = 76, hidden = true)
+	@ConfigItem(keyName = "teleportTreeGnomeVillage", name = "Gnome Village", description = "How you get to Gnome Village", position = 84, hidden = true)
 	default Teleports.TreeGnomeVillage teleportTreeGnomeVillage()
 	{
 		return Teleports.TreeGnomeVillage.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportPrifddinas", name = "Prifddinas", description = "How you get to Prifddinas", position = 77, hidden = true)
+	@ConfigItem(keyName = "teleportPrifddinas", name = "Prifddinas", description = "How you get to Prifddinas", position = 85, hidden = true)
 	default Teleports.Prifddinas teleportPrifddinas()
 	{
 		return Teleports.Prifddinas.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportLletya", name = "Lletya", description = "How you get to Lletya", position = 78, hidden = true)
+	@ConfigItem(keyName = "teleportLletya", name = "Lletya", description = "How you get to Lletya", position = 86, hidden = true)
 	default Teleports.Lletya teleportLletya()
 	{
 		return Teleports.Lletya.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportCatherby", name = "Catherby", description = "How you get to Catherby", position = 79, hidden = true)
+	@ConfigItem(keyName = "teleportCatherby", name = "Catherby", description = "How you get to Catherby", position = 87, hidden = true)
 	default Teleports.Catherby teleportCatherby()
 	{
 		return Teleports.Catherby.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportCatherbyFruit", name = "Catherby fruit tree", description = "How you get to Catherby fruit tree", position = 80, hidden = true)
+	@ConfigItem(keyName = "teleportCatherbyFruit", name = "Catherby fruit tree", description = "How you get to Catherby fruit tree", position = 88, hidden = true)
 	default Teleports.CatherbyFruit teleportCatherbyFruit()
 	{
 		return Teleports.CatherbyFruit.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportArdougneFarm", name = "Ardougne farm", description = "How you get to Ardougne farm", position = 81, hidden = true)
+	@ConfigItem(keyName = "teleportArdougneFarm", name = "Ardougne farm", description = "How you get to Ardougne farm", position = 89, hidden = true)
 	default Teleports.ArdougneFarm teleportArdougneFarm()
 	{
 		return Teleports.ArdougneFarm.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportArdougneBush", name = "Ardougne bush", description = "How you get to Ardougne bush", position = 82, hidden = true)
+	@ConfigItem(keyName = "teleportArdougneBush", name = "Ardougne bush", description = "How you get to Ardougne bush", position = 90, hidden = true)
 	default Teleports.ArdougneBush teleportArdougneBush()
 	{
 		return Teleports.ArdougneBush.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportTrollStronghold", name = "Troll Stronghold", description = "How you get to Troll Stronghold", position = 83, hidden = true)
+	@ConfigItem(keyName = "teleportTrollStronghold", name = "Troll Stronghold", description = "How you get to Troll Stronghold", position = 91, hidden = true)
 	default Teleports.TrollStronghold teleportTrollStronghold()
 	{
 		return Teleports.TrollStronghold.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportWeiss", name = "Weiss", description = "How you get to Weiss", position = 84, hidden = true)
+	@ConfigItem(keyName = "teleportWeiss", name = "Weiss", description = "How you get to Weiss", position = 92, hidden = true)
 	default Teleports.Weiss teleportWeiss()
 	{
 		return Teleports.Weiss.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportEtceteria", name = "Etceteria", description = "How you get to Etceteria", position = 85, hidden = true)
+	@ConfigItem(keyName = "teleportEtceteria", name = "Etceteria", description = "How you get to Etceteria", position = 93, hidden = true)
 	default Teleports.Etceteria teleportEtceteria()
 	{
 		return Teleports.Etceteria.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportFaladorFarm", name = "Falador farm", description = "How you get to Falador farm", position = 86, hidden = true)
+	@ConfigItem(keyName = "teleportFaladorFarm", name = "Falador farm", description = "How you get to Falador farm", position = 94, hidden = true)
 	default Teleports.FaladorFarm teleportFaladorFarm()
 	{
 		return Teleports.FaladorFarm.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportFaladorTree", name = "Falador Park", description = "How you get to Falador Park", position = 87, hidden = true)
+	@ConfigItem(keyName = "teleportFaladorTree", name = "Falador Park", description = "How you get to Falador Park", position = 95, hidden = true)
 	default Teleports.FaladorTree teleportFaladorTree()
 	{
 		return Teleports.FaladorTree.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportRimmington", name = "Rimmington", description = "How you get to Rimmington", position = 88, hidden = true)
+	@ConfigItem(keyName = "teleportRimmington", name = "Rimmington", description = "How you get to Rimmington", position = 96, hidden = true)
 	default Teleports.Rimmington teleportRimmington()
 	{
 		return Teleports.Rimmington.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportDraynorManor", name = "Draynor Manor", description = "How you get to Draynor Manor", position = 89, hidden = true)
+	@ConfigItem(keyName = "teleportDraynorManor", name = "Draynor Manor", description = "How you get to Draynor Manor", position = 97, hidden = true)
 	default Teleports.DraynorManor teleportDraynorManor()
 	{
 		return Teleports.DraynorManor.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportLumbridge", name = "Lumbridge", description = "How you get to Lumbridge", position = 90, hidden = true)
+	@ConfigItem(keyName = "teleportLumbridge", name = "Lumbridge", description = "How you get to Lumbridge", position = 98, hidden = true)
 	default Teleports.Lumbridge teleportLumbridge()
 	{
 		return Teleports.Lumbridge.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportAlKharid", name = "Al Kharid", description = "How you get to Al Kharid", position = 91, hidden = true)
+	@ConfigItem(keyName = "teleportAlKharid", name = "Al Kharid", description = "How you get to Al Kharid", position = 99, hidden = true)
 	default Teleports.AlKharid teleportAlKharid()
 	{
 		return Teleports.AlKharid.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportChampionsGuild", name = "Champions' Guild", description = "How you get to Champions' Guild", position = 92, hidden = true)
+	@ConfigItem(keyName = "teleportChampionsGuild", name = "Champions' Guild", description = "How you get to Champions' Guild", position = 100, hidden = true)
 	default Teleports.ChampionsGuild teleportChampionsGuild()
 	{
 		return Teleports.ChampionsGuild.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportVarrock", name = "Varrock", description = "How you get to Varrock", position = 93, hidden = true)
+	@ConfigItem(keyName = "teleportVarrock", name = "Varrock", description = "How you get to Varrock", position = 101, hidden = true)
 	default Teleports.Varrock teleportVarrock()
 	{
 		return Teleports.Varrock.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportPortPhasmatys", name = "Port Phasmatys", description = "How you get to Port Phasmatys", position = 94, hidden = true)
+	@ConfigItem(keyName = "teleportPortPhasmatys", name = "Port Phasmatys", description = "How you get to Port Phasmatys", position = 102, hidden = true)
 	default Teleports.PortPhasmatys teleportPortPhasmatys()
 	{
 		return Teleports.PortPhasmatys.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportCanifisMushroom", name = "Canifis mushroom", description = "How you get to Canifis mushroom", position = 95, hidden = true)
+	@ConfigItem(keyName = "teleportCanifisMushroom", name = "Canifis mushroom", description = "How you get to Canifis mushroom", position = 103, hidden = true)
 	default Teleports.CanifisMushroom teleportCanifisMushroom()
 	{
 		return Teleports.CanifisMushroom.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportHarmony", name = "Harmony Island", description = "How you get to Harmony Island", position = 96, hidden = true)
+	@ConfigItem(keyName = "teleportHarmony", name = "Harmony Island", description = "How you get to Harmony Island", position = 104, hidden = true)
 	default Teleports.Harmony teleportHarmony()
 	{
 		return Teleports.Harmony.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportBrimhaven", name = "Brimhaven", description = "How you get to Brimhaven", position = 97, hidden = true)
+	@ConfigItem(keyName = "teleportBrimhaven", name = "Brimhaven", description = "How you get to Brimhaven", position = 105, hidden = true)
 	default Teleports.Brimhaven teleportBrimhaven()
 	{
 		return Teleports.Brimhaven.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportTaiBwoWannai", name = "Tai Bwo Wannai", description = "How you get to Tai Bwo Wannai", position = 98, hidden = true)
+	@ConfigItem(keyName = "teleportTaiBwoWannai", name = "Tai Bwo Wannai", description = "How you get to Tai Bwo Wannai", position = 106, hidden = true)
 	default Teleports.TaiBwoWannai teleportTaiBwoWannai()
 	{
 		return Teleports.TaiBwoWannai.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportBirdHouses", name = "Fossil Island bird houses", description = "How you get to Fossil Island bird houses", position = 99, hidden = true)
+	@ConfigItem(keyName = "teleportBirdHouses", name = "Fossil Island bird houses", description = "How you get to Fossil Island bird houses", position = 107, hidden = true)
 	default Teleports.BirdHouses teleportBirdHouses()
 	{
 		return Teleports.BirdHouses.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportFossilIsland", name = "Fossil Island", description = "How you get to Fossil Island", position = 100, hidden = true)
+	@ConfigItem(keyName = "teleportFossilIsland", name = "Fossil Island", description = "How you get to Fossil Island", position = 108, hidden = true)
 	default Teleports.FossilIsland teleportFossilIsland()
 	{
 		return Teleports.FossilIsland.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportSeaweed", name = "Seaweed", description = "How you get to Seaweed", position = 101, hidden = true)
+	@ConfigItem(keyName = "teleportSeaweed", name = "Seaweed", description = "How you get to Seaweed", position = 109, hidden = true)
 	default Teleports.Seaweed teleportSeaweed()
 	{
 		return Teleports.Seaweed.AUTO;
 	}
 
-	@ConfigItem(keyName = "teleportAnglersRetreat", name = "Anglers' Retreat", description = "How you get to Anglers' Retreat", position = 102, hidden = true)
+	@ConfigItem(keyName = "teleportAnglersRetreat", name = "Anglers' Retreat", description = "How you get to Anglers' Retreat", position = 110, hidden = true)
 	default Teleports.AnglersRetreat teleportAnglersRetreat()
 	{
 		return Teleports.AnglersRetreat.AUTO;
 	}
 
-	@ConfigItem(keyName = "tripCapacity", name = "Trip slots", description = "Inventory slots per trip: slots for seeds, saplings and teleports before the run is split into another trip", position = 103, section = tripsSection)
+	@ConfigItem(keyName = "tripCapacity", name = "Trip slots", description = "Inventory slots per trip: slots for seeds, saplings and teleports before the run is split into another trip", position = 111, section = tripsSection)
 	@Range(min = 5, max = 26)
 	default int tripCapacity()
 	{
 		return 18;
 	}
 
-	@ConfigItem(keyName = "bankStop", name = "Bank stop", description = "Where you bank between trips", position = 104, section = tripsSection)
+	@ConfigItem(keyName = "bankStop", name = "Bank stop", description = "Where you bank between trips", position = 112, section = tripsSection)
 	default BankStop bankStop()
 	{
 		return BankStop.NEAREST;
 	}
 
-	@ConfigItem(keyName = "compost", name = "Compost", description = "Compost to bring", position = 105, section = tripsSection)
+	@ConfigItem(keyName = "hesporiPlacement", name = "Hespori fight", description = "Whether the Hespori fight is its own trip at the start or the end of a run", position = 113, section = tripsSection)
+	default HesporiPlacement hesporiPlacement()
+	{
+		return HesporiPlacement.START;
+	}
+
+	@ConfigItem(keyName = "compost", name = "Compost", description = "Compost to bring", position = 114, section = tripsSection)
 	default CompostChoice compost()
 	{
 		return CompostChoice.SUPERCOMPOST;
 	}
 
-	@ConfigItem(keyName = "secateurs", name = "Secateurs", description = "Secateurs to bring for herbs and allotments", position = 106, section = tripsSection)
+	@ConfigItem(keyName = "secateurs", name = "Secateurs", description = "Secateurs to bring for herbs and allotments", position = 115, section = tripsSection)
 	default SecateursChoice secateurs()
 	{
 		return SecateursChoice.NONE;
 	}
 
-	@ConfigItem(keyName = "autoAdvance", name = "Auto-advance steps", description = "Move to the next step when you arrive at a later location", position = 107, section = displaySection)
+	@ConfigItem(keyName = "autoAdvance", name = "Auto-advance steps", description = "Move to the next step when you arrive at a later location", position = 116, section = displaySection)
 	default boolean autoAdvance()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "highlightPatches", name = "Highlight patches", description = "Highlight farming patches at your current step", position = 108, section = displaySection)
+	@ConfigItem(keyName = "highlightPatches", name = "Highlight patches", description = "Highlight farming patches at your current step", position = 117, section = displaySection)
 	default boolean highlightPatches()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "highlightColor", name = "Highlight colour", description = "Colour of the patch highlight", position = 109, section = displaySection)
+	@ConfigItem(keyName = "highlightColor", name = "Highlight colour", description = "Colour of the patch highlight", position = 118, section = displaySection)
 	default Color highlightColor()
 	{
 		return new Color(0, 255, 128);
 	}
 
-	@ConfigItem(keyName = "growthTimers", name = "Patch timers", description = "During a run, show time left above growing patches, and Ready, Diseased or Dead where a patch needs you", position = 110, section = displaySection)
+	@ConfigItem(keyName = "growthTimers", name = "Patch timers", description = "During a run, show time left above growing patches, and Ready, Diseased or Dead where a patch needs you", position = 119, section = displaySection)
 	default boolean growthTimers()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "showPath", name = "Path to next click", description = "Highlight the tiles from you to the next patch, spirit tree, fairy ring or house object you need to click", position = 111, section = displaySection)
+	@ConfigItem(keyName = "showPath", name = "Path to next click", description = "Highlight the tiles from you to the next patch, spirit tree, fairy ring or house object you need to click", position = 120, section = displaySection)
 	default boolean showPath()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "pathColor", name = "Path colour", description = "Colour of the walking path tiles", position = 112, section = displaySection)
+	@ConfigItem(keyName = "pathColor", name = "Path colour", description = "Colour of the walking path tiles", position = 121, section = displaySection)
 	default Color pathColor()
 	{
 		return new Color(0, 200, 255);
 	}
 
-	@ConfigItem(keyName = "spaceWarning", name = "Low space warning", description = "Warn you to note produce at the tool leprechaun when this many inventory slots or fewer are free and patches are left at your location (0 = off)", position = 113, section = displaySection)
+	@ConfigItem(keyName = "spaceWarning", name = "Low space warning", description = "Warn you to note produce at the tool leprechaun when this many inventory slots or fewer are free and patches are left at your location (0 = off)", position = 122, section = displaySection)
 	@Range(min = 0, max = 10)
 	default int spaceWarning()
 	{

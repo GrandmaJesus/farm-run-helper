@@ -20,7 +20,7 @@ public class RouteStep
 
 	private final Kind kind;
 	private final int tripIndex;
-	private final String title;
+	private String title;
 	private final List<String> lines = new ArrayList<>();
 	private final FarmLocation location;
 	private final Set<PatchType> patchTypes = EnumSet.noneOf(PatchType.class);
@@ -56,6 +56,36 @@ public class RouteStep
 	public int getTripIndex()
 	{
 		return tripIndex;
+	}
+
+	// Walked to from the stop before it, which the same teleport leads to
+	private String walkOnFrom;
+
+	/**
+	 * Marks this stop as a walk from the previous one, and rewrites its travel line to say so.
+	 */
+	void setWalkOn(String from, String directions)
+	{
+		walkOnFrom = from;
+		for (int i = 0; i < lines.size(); i++)
+		{
+			if (lines.get(i).startsWith("Travel: "))
+			{
+				lines.set(i, "Travel: you're already nearby: walk on from " + from
+					+ (directions != null ? " (" + directions + ")" : "") + ".");
+				break;
+			}
+		}
+	}
+
+	boolean isWalkOn()
+	{
+		return walkOnFrom != null;
+	}
+
+	void setTitle(String title)
+	{
+		this.title = title;
 	}
 
 	public String getTitle()

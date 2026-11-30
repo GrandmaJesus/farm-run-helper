@@ -31,7 +31,6 @@ import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.MenuEntry;
 import net.runelite.api.NPC;
-import net.runelite.api.Point;
 import net.runelite.api.ItemComposition;
 import net.runelite.api.ObjectComposition;
 import net.runelite.api.Player;
@@ -238,6 +237,9 @@ public class FarmRunHelperPlugin extends Plugin
 	private volatile PatchType nextPatchType;
 	private volatile boolean nextIsCompost;
 	private final Set<WorldPoint> plantedThisRun = ConcurrentHashMap.newKeySet();
+	// Patches seen grown or dead this run: they're only done once replanted. A bush, cactus or fruit tree
+	// goes back to "growing" as soon as you pick from it, so its state alone would end the step too early
+	private final Set<WorldPoint> neededReplant = ConcurrentHashMap.newKeySet();
 	private final Set<WorldPoint> compostedPatches = ConcurrentHashMap.newKeySet();
 
 	private volatile Route route;
@@ -292,6 +294,7 @@ public class FarmRunHelperPlugin extends Plugin
 		plantedPatches.clear();
 		skippedPatches.clear();
 		plantedThisRun.clear();
+		neededReplant.clear();
 		seenPatches.clear();
 		legsDone = -1;
 		legsStep = -1;
@@ -320,6 +323,7 @@ public class FarmRunHelperPlugin extends Plugin
 		plantedPatches.clear();
 		skippedPatches.clear();
 		plantedThisRun.clear();
+		neededReplant.clear();
 		seenPatches.clear();
 		legsDone = -1;
 		legsStep = -1;
@@ -406,6 +410,7 @@ public class FarmRunHelperPlugin extends Plugin
 		plantedPatches.clear();
 		skippedPatches.clear();
 		plantedThisRun.clear();
+		neededReplant.clear();
 		seenPatches.clear();
 		legsDone = -1;
 		legsStep = -1;
@@ -747,6 +752,22 @@ public class FarmRunHelperPlugin extends Plugin
 				return config.housePortalKharyrll();
 			case POH_PORTAL_TROLL_STRONGHOLD:
 				return config.housePortalTrollStronghold();
+			case POH_PORTAL_WEISS:
+				return config.housePortalWeiss();
+			case POH_PORTAL_CATHERBY:
+				return config.housePortalCatherby();
+			case POH_PORTAL_FISHING_GUILD:
+				return config.housePortalFishingGuild();
+			case POH_PORTAL_PORT_KHAZARD:
+				return config.housePortalPortKhazard();
+			case POH_PORTAL_DRAYNOR_MANOR:
+				return config.housePortalDraynorManor();
+			case POH_PORTAL_SALVE_GRAVEYARD:
+				return config.housePortalSalveGraveyard();
+			case POH_PORTAL_FENKENSTRAIN:
+				return config.housePortalFenkenstrain();
+			case POH_PORTAL_HARMONY:
+				return config.housePortalHarmony();
 			default:
 				return HousePortal.NONE;
 		}
@@ -756,8 +777,10 @@ public class FarmRunHelperPlugin extends Plugin
 	{
 		RouteStep step = getCurrentStep();
 		Player player = client.getLocalPlayer();
-		if (step == null || step.getKind() != RouteStep.Kind.LOCATION || step.getTravel() == null || player == null)
+		if (step == null || step.getKind() != RouteStep.Kind.LOCATION || step.getTravel() == null || player == null
+			|| step.isWalkOn())
 		{
+			// (A walk on from the stop before it has no teleport to take: the path leads to the patches)
 			return false;
 		}
 		if (!step.getLocation().containsRegion(player.getWorldLocation().getRegionID()))
@@ -799,6 +822,15 @@ public class FarmRunHelperPlugin extends Plugin
 			if (TravelKind.usesHouse(travel, config) && !isInHouse() && getTravelTargets().isEmpty())
 			{
 				ids.addAll(HOUSE_TELEPORT_ITEMS);
+			}
+			// A teleport that lands next to a fairy ring, unless one is already nearby
+			int[] ringItems = config.fairyRingStart().getItemIds();
+			if (ringItems != null && TravelKind.usesFairyRing(travel) && atFairyRingLeg() && getTravelTargets().isEmpty())
+			{
+				for (int id : ringItems)
+				{
+					ids.add(id);
+				}
 			}
 			return ids;
 		}
@@ -986,9 +1018,11 @@ public class FarmRunHelperPlugin extends Plugin
 			}
 			return null;
 		}
-		if (last.startsWith("Ring of dueling: "))
+		// A jewellery box lists destinations under each piece of jewellery ("Ring of dueling: Emir's Arena")
+		int colon = last.indexOf(": ");
+		if (colon >= 0)
 		{
-			last = last.substring("Ring of dueling: ".length());
+			last = last.substring(colon + 2);
 		}
 		return last;
 	}
@@ -1799,6 +1833,16 @@ public class FarmRunHelperPlugin extends Plugin
 				// from the Colossal Wyrm Remains to the Locus Oasis patch)
 				return teleported ? nearestSpotOnTheWay(step) : null;
 			}
+			// Auto fairy ring start: lead to the nearest fairy ring when none is in view
+			if (legs.get(leg).equals(TravelLegs.FAIRY_RING) && config.fairyRingStart() == FairyRingStart.AUTO
+				&& getTravelTargets().isEmpty())
+			{
+				FairyRings.Ring ring = nearestFairyRing();
+				if (ring != null)
+				{
+					return ring.point;
+				}
+			}
 			// Only once the step's teleport is used (or skipped), so it doesn't lead away from the teleport
 			if ((legsDone < 0 && !stepTeleported && !alreadyThere(step.getTravel())) || TravelLegs.isTeleportLeg(legs.get(leg)))
 			{
@@ -1857,6 +1901,8 @@ public class FarmRunHelperPlugin extends Plugin
 				case POH_DIGSITE:
 					return "digsite pendant";
 				case POH_JEWELLERY_BOX:
+				case POH_JEWELLERY_BOX_FANCY:
+				case POH_JEWELLERY_BOX_ORNATE:
 					return "jewellery box";
 				default:
 					break;
@@ -1864,9 +1910,19 @@ public class FarmRunHelperPlugin extends Plugin
 			String name = req.name();
 			if (name.startsWith("POH_PORTAL_"))
 			{
-				return housePortal(config, req) == HousePortal.NEXUS
-					? "portal nexus"
-					: name.substring("POH_PORTAL_".length()).replace('_', ' ').toLowerCase() + " portal";
+				if (housePortal(config, req) == HousePortal.NEXUS)
+				{
+					return "portal nexus";
+				}
+				switch (req)
+				{
+					case POH_PORTAL_FENKENSTRAIN:
+						return "fenkenstrain's castle portal";
+					case POH_PORTAL_HARMONY:
+						return "harmony island portal";
+					default:
+						return name.substring("POH_PORTAL_".length()).replace('_', ' ').toLowerCase() + " portal";
+				}
 			}
 		}
 		// A route to your house's own location: walk out through the exit portal
@@ -1875,7 +1931,9 @@ public class FarmRunHelperPlugin extends Plugin
 
 	// Destinations of the house portals the routes use
 	private static final Set<String> HOUSE_PORTALS = Set.of("varrock portal", "lumbridge portal", "falador portal",
-		"camelot portal", "ardougne portal", "kharyrll portal", "troll stronghold portal");
+		"camelot portal", "ardougne portal", "kharyrll portal", "troll stronghold portal", "weiss portal", "catherby portal",
+		"fishing guild portal", "port khazard portal", "draynor manor portal", "salve graveyard portal",
+		"fenkenstrain's castle portal", "harmony island portal");
 
 	private static boolean isHouseObjectName(String n)
 	{
@@ -1924,7 +1982,7 @@ public class FarmRunHelperPlugin extends Plugin
 				{
 					return false;
 				}
-				if (!(status.isPlanted() || skippedPatches.contains(point)) || (status.isPlanted() && plantedThisRun.contains(point) && config.compost() != CompostChoice.NONE
+				if (!isHandled(point) || (status.isPlanted() && plantedThisRun.contains(point) && config.compost() != CompostChoice.NONE
 					&& type.takesCompost() && !compostedPatches.contains(point)))
 				{
 					// Something still to do here (it may be on another floor)
@@ -2957,6 +3015,11 @@ public class FarmRunHelperPlugin extends Plugin
 			SeenPatch seen = seenPatches.computeIfAbsent(seenKey, k -> new SeenPatch(point, type));
 			seen.point = point;
 			seen.status = status;
+			if (status != null && type != PatchType.BIRDHOUSE
+				&& (status.getKind() == PatchStatus.Kind.READY || status.getKind() == PatchStatus.Kind.DEAD))
+			{
+				neededReplant.add(point);
+			}
 			PatchStatus previous = status != null ? patchStatus.put(point, status) : patchStatus.remove(point);
 			if (previous != null && status != null)
 			{
@@ -3330,6 +3393,11 @@ public class FarmRunHelperPlugin extends Plugin
 		RouteStep step = getCurrentStep();
 		List<String> legs = TravelLegs.legs(step.getLocation(), step.getTravel(), config);
 		int leg = currentLeg(legs);
+		String ringHint = fairyRingHint(legs, leg);
+		if (ringHint != null)
+		{
+			return ringHint;
+		}
 		if (legsDone >= 0 && leg < legs.size())
 		{
 			String next = legs.get(leg);
@@ -3345,6 +3413,48 @@ public class FarmRunHelperPlugin extends Plugin
 	}
 
 	/**
+	 * How to get to a fairy ring when the journey needs one and none is in view, or null.
+	 */
+	private String fairyRingHint(List<String> legs, int leg)
+	{
+		if (leg >= legs.size() || !legs.get(leg).equals(TravelLegs.FAIRY_RING) || !getTravelTargets().isEmpty() || isInHouse())
+		{
+			return null;
+		}
+		FairyRingStart start = config.fairyRingStart();
+		if (start == FairyRingStart.AUTO)
+		{
+			FairyRings.Ring ring = nearestFairyRing();
+			return ring == null ? null : "walk to the nearest fairy ring (" + ring.code + ", " + ring.place + ")";
+		}
+		return start.getInstruction();
+	}
+
+	/**
+	 * The fairy ring nearest to you, for the Auto fairy ring start.
+	 */
+	private FairyRings.Ring nearestFairyRing()
+	{
+		Player player = client.getLocalPlayer();
+		return player == null ? null : FairyRings.nearest(player.getWorldLocation(), 300);
+	}
+
+	/**
+	 * Whether the next part of the current journey is a fairy ring.
+	 */
+	private boolean atFairyRingLeg()
+	{
+		RouteStep step = getCurrentStep();
+		if (step == null || step.getTravel() == null)
+		{
+			return false;
+		}
+		List<String> legs = TravelLegs.legs(step.getLocation(), step.getTravel(), config);
+		int leg = currentLeg(legs);
+		return leg < legs.size() && legs.get(leg).equals(TravelLegs.FAIRY_RING);
+	}
+
+	/**
 	 * Whether there's a patch still to do at this stop that's out of view, which the path leads to.
 	 */
 	boolean hasPatchOutOfView()
@@ -3355,7 +3465,11 @@ public class FarmRunHelperPlugin extends Plugin
 	boolean isHandled(WorldPoint point)
 	{
 		PatchStatus status = patchStatus.get(point);
-		return (status != null && status.isPlanted()) || skippedPatches.contains(point);
+		if (skippedPatches.contains(point))
+		{
+			return true;
+		}
+		return status != null && status.isPlanted() && (!neededReplant.contains(point) || plantedThisRun.contains(point));
 	}
 
 	/**
